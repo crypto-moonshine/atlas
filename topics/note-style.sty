@@ -1,0 +1,248 @@
+%% Minimal mathematical note style for pdfLaTeX, Russian and English.
+%% Usage: \usepackage[russian]{note-style} or [english].
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{note-style}[2026/12/18 v0.3.0 Minimal mathematical notes]
+
+\newif\ifnote@russian
+\DeclareOption{russian}{\note@russiantrue}
+\DeclareOption{english}{\note@russianfalse}
+\ExecuteOptions{russian}
+\ProcessOptions\relax
+
+% pdfLaTeX text, Cyrillic and bilingual hyphenation.
+\RequirePackage{cmap}
+\RequirePackage[T2A,T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\ifnote@russian
+  \RequirePackage[english,main=russian]{babel}
+\else
+  \RequirePackage[russian,main=english]{babel}
+\fi
+\RequirePackage{microtype}
+\RequirePackage{libertinus-type1}
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+\RequirePackage{mathtools}
+\RequirePackage{enumitem}
+\RequirePackage[libertinus]{newtxmath}
+\RequirePackage{graphicx}
+\setlength{\textfloatsep}{10pt plus 3pt minus 2pt}
+\setlength{\intextsep}{9pt plus 3pt minus 2pt}
+\setlength{\floatsep}{10pt plus 3pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\RequirePackage[a4paper,margin=25mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage[unicode,pdfencoding=auto,psdextra,hidelinks]{hyperref}
+
+% Plain book-like paragraph style.
+\frenchspacing
+\linespread{1.07}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{1pt}
+
+% Compact itemizations; all nesting levels use the same bullet.
+% Keep modest horizontal indents while removing large vertical gaps.
+\setlist[itemize]{topsep=0.2\baselineskip,itemsep=0pt,
+  parsep=0pt,partopsep=0pt,leftmargin=1.6em}
+\setlist[itemize,2]{label=\textbullet}
+\setlist[itemize,3]{label=\textbullet}
+
+% Labels and theorem/proof names, independent of babel defaults.
+\ifnote@russian
+  \def\note@theorem{Теорема}
+  \def\note@lemma{Лемма}
+  \def\note@corollary{Следствие}
+  \def\note@definition{Определение}
+  \def\note@example{Пример}
+  \def\note@remark{Замечание}
+  \def\note@noteslabel{Конспект:~}
+  \def\note@updatedlabel{актуализация:~}
+  \def\note@prerequisites{Пререквизиты}
+  \def\note@abstract{Аннотация}
+  \def\note@bibliography{Литература}
+  \def\note@provenance{Происхождение материала и использование ИИ}
+  \renewcommand{\proofname}{Доказательство}
+\else
+  \def\note@theorem{Theorem}
+  \def\note@lemma{Lemma}
+  \def\note@corollary{Corollary}
+  \def\note@definition{Definition}
+  \def\note@example{Example}
+  \def\note@remark{Remark}
+  \def\note@noteslabel{Notes:~}
+  \def\note@updatedlabel{updated:~}
+  \def\note@prerequisites{Prerequisites}
+  \def\note@abstract{Abstract}
+  \def\note@bibliography{References}
+  \def\note@provenance{Provenance and AI Use}
+  \renewcommand{\proofname}{Proof}
+\fi
+
+% One shared counter, local to this topic (one topic = one file).
+\theoremstyle{plain}
+\newtheorem{theorem}{\note@theorem}
+\newtheorem{lemma}[theorem]{\note@lemma}
+\newtheorem{corollary}[theorem]{\note@corollary}
+\theoremstyle{definition}
+\newtheorem*{definition}{\note@definition}
+\newtheorem*{example}{\note@example}
+\theoremstyle{remark}
+\newtheorem*{remark}{\note@remark}
+% Solid, unobtrusive end-of-proof square (independent of math fonts).
+\renewcommand{\qedsymbol}{\raisebox{0.12ex}{\rule{0.88ex}{0.88ex}}}
+
+% Metadata for each note; only the values below need editing per document.
+\providecommand{\SeriesTitle}{}
+\providecommand{\SeriesShortTitle}{}
+\providecommand{\NoteTitle}{}
+\providecommand{\NoteShortTitle}{}
+\providecommand{\Author}{}
+\providecommand{\NoteAuthor}{}
+\providecommand{\TopicTerm}{}
+\providecommand{\UpdateTerm}{}
+\providecommand{\PrerequisitesTitle}{\note@prerequisites}
+
+% \renewcommand produces 'long' macros; compare with a 'long' empty sentinel.
+\newcommand{\note@empty}{}
+% A missing short title falls back to the full one.
+\newcommand{\note@courseshort}{%
+  \ifx\SeriesShortTitle\note@empty\SeriesTitle\else\SeriesShortTitle\fi%
+}
+\newcommand{\note@topicshort}{%
+  \ifx\NoteShortTitle\note@empty\NoteTitle\else\NoteShortTitle\fi%
+}
+
+% Identifying headers on later pages; an ordinary number centred in the footer.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\note@courseshort}
+\fancyhead[R]{\footnotesize\note@topicshort}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{notefirst}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% First page, no separate title page:
+%   full series title (bold)
+%   author
+%   full note title (no sequential number)
+%   notes author and original term
+%   optional update term
+%   thin horizontal rule
+\newcommand{\makenoteheader}{%
+  \thispagestyle{notefirst}%
+  \begingroup
+  \noindent{\small\bfseries\SeriesTitle\par}%
+  \ifx\Author\note@empty\else
+    \vspace{0.20\baselineskip}%
+    \noindent{\small\Author\par}%
+  \fi
+  \vspace{0.55\baselineskip}%
+  \noindent{\Large\bfseries\NoteTitle\par}%
+  \ifx\NoteAuthor\note@empty
+    \ifx\TopicTerm\note@empty\else
+      \vspace{0.43\baselineskip}%
+      \noindent{\small\TopicTerm\par}%
+    \fi
+  \else
+    \vspace{0.43\baselineskip}%
+    \noindent{\small\note@noteslabel\NoteAuthor%
+      \ifx\TopicTerm\note@empty\else,\space\TopicTerm\fi\par}%
+  \fi
+  \ifx\UpdateTerm\note@empty\else
+    \vspace{0.15\baselineskip}%
+    \noindent{\small(\note@updatedlabel\UpdateTerm)\par}%
+  \fi
+  \vspace{0.55\baselineskip}%
+  \noindent\rule{\linewidth}{0.4pt}\par
+  \vspace{0.65\baselineskip}%
+  \endgroup
+}
+
+% Short horizontal separator.
+\newcommand{\note@separator}{%
+  \par\vspace{0.4\baselineskip}%
+  \noindent\rule{0.28\linewidth}{0.25pt}\par
+  \vspace{0.22\baselineskip}%
+}
+
+% Optional prerequisites: a quiet caption and a short rule after the prerequisites.
+\newenvironment{prerequisites}{%
+  \par\addvspace{0.1\baselineskip}%
+  \phantomsection
+  \addcontentsline{toc}{section}{\PrerequisitesTitle}%
+  \noindent{\small\bfseries\PrerequisitesTitle}\par\nobreak
+  \vspace{0.20\baselineskip}%
+  \noindent\ignorespaces
+}{%
+  \note@separator
+  \ignorespacesafterend
+}
+
+% Unnumbered subtopic with a clickable PDF bookmark.
+\newcommand{\subtopic}[1]{%
+  \phantomsection
+  \subsection*{#1}%
+  \addcontentsline{toc}{section}{#1}%
+}
+
+% Compact abstract and provenance; no numbering or additional packages.
+\newcommand{\note@quietheading}[1]{%
+  \par\addvspace{0.55\baselineskip}%
+  \phantomsection\addcontentsline{toc}{section}{#1}%
+  \noindent\textbf{#1}\par\nobreak
+  \vspace{0.2\baselineskip}%
+}
+\renewenvironment{abstract}{%
+  \par\small\note@quietheading{\note@abstract}%
+  \noindent\ignorespaces
+}{%
+  \note@separator
+  \ignorespacesafterend
+}
+\newenvironment{provenance}{%
+  \par\small\note@quietheading{\note@provenance}%
+  \noindent\ignorespaces
+}{%
+  \par\ignorespacesafterend
+}
+
+% Standard local bibliography with the same heading as other subtopics.
+% Optional labels in \bibitem (e.g. [DS]) match the course reading list.
+\renewenvironment{thebibliography}[1]{%
+  \note@separator
+  \subtopic{\note@bibliography}%
+  \small
+  \list{\@biblabel{\@arabic\c@enumiv}}{%
+    \settowidth\labelwidth{\@biblabel{#1}}%
+    \leftmargin\labelwidth\advance\leftmargin\labelsep
+    \@openbib@code\usecounter{enumiv}%
+    \let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}%
+    \setlength\itemsep{0.15\baselineskip}\setlength\parsep{0pt}%
+  }%
+  \sloppy\clubpenalty4000\widowpenalty4000
+  \sfcode`\.\@m
+}{%
+  \def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}%
+  \endlist
+}
+
+\AtBeginDocument{%
+  \hypersetup{%
+    pdftitle={\NoteTitle\space--\space\SeriesTitle},%
+    pdfauthor={\Author},%
+    pdfsubject={\SeriesTitle},%
+    bookmarksopen=true,%
+    bookmarksnumbered=false%
+  }%
+}
+\endinput
